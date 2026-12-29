@@ -33,6 +33,7 @@ from solo.methods.ressl import ReSSL
 from solo.methods.simclr import SimCLR
 from solo.methods.simsiam import SimSiam
 from solo.methods.supcon import SupCon
+from solo.methods.taxcl import TaxCL
 from solo.methods.swav import SwAV
 from solo.methods.vibcreg import VIbCReg
 from solo.methods.vicreg import VICReg
@@ -59,6 +60,7 @@ METHODS = {
     "simclr": SimCLR,
     "simsiam": SimSiam,
     "supcon": SupCon,
+    "taxcl": TaxCL,
     "swav": SwAV,
     "vibcreg": VIbCReg,
     "vicreg": VICReg,
@@ -82,6 +84,7 @@ __all__ = [
     "SimCLR",
     "SimSiam",
     "SupCon",
+    "TaxCL",
     "SwAV",
     "VIbCReg",
     "VICReg",

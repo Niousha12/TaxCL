@@ -68,7 +68,7 @@ def main(cfg: DictConfig):
     OmegaConf.set_struct(cfg, False)
     cfg = parse_cfg(cfg)
 
-    seed_everything(cfg.seed)
+    seed_everything(cfg.seed, workers=True)
 
     assert cfg.method in METHODS, f"Choose from {METHODS.keys()}"
 

@@ -176,3 +176,9 @@ dmypy.json
 *.sw?
 
 # End of https://www.gitignore.io/api/python,visualstudiocode
+
+# local virtualenv
+.venv/
+
+# checkpoints / reproduction outputs
+trained_models/

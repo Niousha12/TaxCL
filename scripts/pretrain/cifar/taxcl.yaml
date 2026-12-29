@@ -1,0 +1,72 @@
+# TaxCL pre-training on CIFAR-100, hyper-parameters from Sec. 5.1 of arXiv:2406.06848.
+#   paper best (Table 1, 74.90%): method_kwargs.alpha=0.5   (SupCon + TaxCL combined)
+#   TaxCL alone   (74.43%):      method_kwargs.alpha=1.0
+#   SupCon baseline (74.06%):    method_kwargs.alpha=0.0
+# Usage: python main_pretrain.py --config-path scripts/pretrain/cifar --config-name taxcl.yaml
+defaults:
+  - _self_
+  - augmentations: symmetric.yaml # RRC, color jitter, grayscale, gaussian blur, h-flip (paper)
+  - override hydra/hydra_logging: disabled
+  - override hydra/job_logging: disabled
+
+# disable hydra outputs
+hydra:
+  output_subdir: null
+  run:
+    dir: .
+
+name: "taxcl-cifar100-alpha0.5"
+method: "taxcl"
+backbone:
+  name: "resnet50" # paper
+method_kwargs:
+  proj_hidden_dim: 2048 # not stated in the paper (repo value)
+  proj_output_dim: 128 # not stated in the paper (repo value)
+  temperature: 0.2 # paper (the repo's simclr_superclass.yaml uses 0.1)
+  alpha: 0.5 # paper, Fig. 8 best
+  tau_plus: 0.1 # paper
+  beta: 1.0 # paper: "no additional beta parameter"
+  taxonomy: "cifar100_coarse" # 20 CIFAR-100 superclasses
+data:
+  dataset: cifar100
+  train_path: "./datasets"
+  val_path: "./datasets"
+  format: "image_folder" # ignored for cifar (torchvision dataset)
+  num_workers: 12
+optimizer:
+  name: "lars" # paper
+  batch_size: 256 # paper (per device; lr is rescaled by batch_size * n_devices / 256)
+  lr: 0.4 # paper
+  classifier_lr: 0.1 # online (monitoring only) linear probe, detached from the backbone
+  weight_decay: 1e-4 # not stated in the paper (repo value)
+  kwargs:
+    clip_lr: True
+    eta: 0.02
+    exclude_bias_n_norm: True
+scheduler:
+  name: "warmup_cosine" # paper; warmup length not stated (solo default: 10 epochs)
+  warmup_epochs: 10
+checkpoint:
+  enabled: True
+  dir: "trained_models"
+  frequency: 1
+  save_constant: True
+auto_resume:
+  enabled: True
+wandb:
+  enabled: True
+  offline: True # logs locally under ./wandb; set False (and wandb login) to sync
+  project: "taxcl"
+  entity: null
+
+# reproducibility: fixed seed (also seeds dataloader workers) + deterministic CUDA kernels
+seed: 5
+deterministic: True
+
+# overwrite PL stuff
+max_epochs: 400 # paper
+devices: [0]
+sync_batchnorm: True
+accelerator: "gpu"
+strategy: "ddp"
+precision: 16-mixed
